@@ -9,6 +9,7 @@ import { NetworkScanner } from './network.js';
 import { resolveAppPaths } from './paths.js';
 import { StreamRelay } from './relay.js';
 import { isLocalRequest, loadPairingToken, PAIRING_REQUIRED_CLOSE_CODE, tokenMatches } from './pairing.js';
+import { VirtualCamera } from './vcam.js';
 
 /**
  * Listens on `port`, or on the next free one (up to 10 tries) when it is busy. `skip` is a port this
@@ -90,6 +91,10 @@ async function main(): Promise<void> {
 
   let localHttpPort: number | null = null;
   let pendingCertTrust: Promise<CertTrustInstallResult> | null = null;
+  const vcam = new VirtualCamera({
+    localHttpPort: () => localHttpPort,
+    preferencesFile: resolve(paths.dataDir, 'vcam.json'),
+  });
 
   async function serveBuiltFile(pathname: string, reply: FastifyReply) {
     const file = resolve(dist, pathname);
@@ -199,6 +204,32 @@ async function main(): Promise<void> {
       return pendingCertTrust;
     });
 
+    // The virtual camera (a webcam for Teams, Meet, Zoom...). Only the studio on this PC may read or change it.
+    instance.get('/api/vcam', async (request, reply) => {
+      if (!isLocal(request)) return reply.code(403).send();
+      await vcam.refreshAudio();
+      return vcam.status;
+    });
+
+    instance.post('/api/vcam', async (request, reply) => {
+      // Registers a camera with the system and starts a process: same guard as the certificate install.
+      if (!isLocal(request) || !isSameOrigin(request, true) || request.headers['x-lenspipe-action'] !== 'vcam') {
+        return reply.code(403).send();
+      }
+      const action = (request.body as { action?: unknown } | null)?.action;
+      try {
+        if (action === 'enable') await vcam.enable();
+        else if (action === 'disable') await vcam.disable();
+        else if (action === 'uninstall') await vcam.uninstall();
+        else if (action === 'audio-enable') await vcam.setAudio(true);
+        else if (action === 'audio-disable') await vcam.setAudio(false);
+        else return reply.code(400).send();
+      } catch (error) {
+        return reply.code(409).send({ error: error instanceof Error ? error.message : String(error), status: vcam.status });
+      }
+      return vcam.status;
+    });
+
     /** Camera-format diagnostics from /diag on the iPhone, saved to diagnostics/ for troubleshooting. */
     instance.post('/api/diagnostics', { bodyLimit: 512 * 1024 }, async (request, reply) => {
       if (!isPaired(request)) return reply.code(401).send();
@@ -217,6 +248,7 @@ async function main(): Promise<void> {
       ['/ws/sender', 'sender', 'sender'],
       ['/ws/control', 'receiver', 'control'],
       ['/ws/obs', 'receiver', 'obs'],
+      ['/ws/vcam', 'receiver', 'vcam'],
     ] as const;
     for (const [path, role, label] of routes) {
       instance.get(path, { websocket: true, preValidation: sameOriginOnly, logLevel: 'warn' }, (socket, request) => {
@@ -243,6 +275,7 @@ async function main(): Promise<void> {
   const shutdown = async () => {
     if (shuttingDown) return;
     shuttingDown = true;
+    await vcam.shutdown();
     relay.stop();
     network.stop();
     await Promise.allSettled([app.close(), httpApp?.close()]);
@@ -268,6 +301,8 @@ async function main(): Promise<void> {
     localHttpPort = await listenOnFreePort(plainApp, Number(process.env.LOCAL_HTTP_PORT || port + 1), '127.0.0.1', port);
     httpApp = plainApp;
   }
+  // The camera joins the relay over the loopback listener, so it can only start once that is up.
+  void vcam.init();
 
   console.log(`\n${certificate.generated ? 'Generated' : 'Using'} local TLS certificate: ${certificate.directory}`);
   if (port !== requestedPort) {

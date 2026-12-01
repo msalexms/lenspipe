@@ -2,6 +2,17 @@
 
 All notable changes to LensPipe. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] — 2026-12-01
+
+### Added
+- **Virtual camera (Windows):** LensPipe appears as the webcam **LensPipe Camera** in Teams, Google Meet, Zoom, browsers and OBS, with no OBS in between. Turn it on in the studio's new **Virtual camera** dialog.
+  - Always 1920 × 1080 at 30 fps; the phone's picture is fitted inside, keeping its rotation and aspect.
+  - It is registered for the current Windows user, with no administrator rights, and listed even before the phone connects (black picture).
+  - Nothing is decoded while no app has the camera open. Decoding goes on for 5 s after the last app closes it, because apps open and close the camera several times while starting: reopening is instant.
+  - **Phone microphone as a microphone:** with the free VB-CABLE virtual audio cable installed, the phone's sound is played into it, and apps use **CABLE Output** as their microphone. VB-CABLE is not bundled (its license does not allow it); the dialog links to it.
+  - Uses a new helper (`lenspipe-vcam`, Rust) that decodes the stream with FFmpeg and feeds a modified copy of the softcam DirectShow filter.
+- `npm run build:vcam`, `npm run test:vcam` (end to end, including Chrome) and `npm run test:vcam-paths`.
+
 ## [1.0.0] — 2026-11-25
 
 First official release.

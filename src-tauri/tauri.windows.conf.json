@@ -1,0 +1,19 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "bundle": {
+    "externalBin": [
+      "binaries/lenspipe-server",
+      "binaries/lenspipe-vcam",
+      "binaries/ffmpeg"
+    ],
+    "resources": {
+      "../dist/": "web/",
+      "../vcam/windows/build/x64/softcam.dll": "softcam.dll"
+    },
+    "windows": {
+      "nsis": {
+        "installerHooks": "windows/installer-hooks.nsh"
+      }
+    }
+  }
+}

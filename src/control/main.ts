@@ -732,7 +732,7 @@ for (const button of document.querySelectorAll<HTMLButtonElement>('[data-profile
     toast(`${profile.label} profile sent to the phone`);
   });
 }
-for (const id of ['settings-modal', 'connection-modal', 'about-modal', 'obs-modal']) closeOnBackdropClick($<HTMLDialogElement>(id));
+for (const id of ['settings-modal', 'connection-modal', 'about-modal', 'obs-modal', 'vcam-modal']) closeOnBackdropClick($<HTMLDialogElement>(id));
 const openSettings = () => $<HTMLDialogElement>('settings-modal').showModal();
 const openAbout = () => $<HTMLDialogElement>('about-modal').showModal();
 $('open-settings').addEventListener('click', openSettings);
@@ -1194,6 +1194,125 @@ function firewallWarning(endpoint: NetworkEndpoint): HTMLElement {
   box.append(title, text, command, copy, alternative);
   return box;
 }
+
+// Virtual camera: a webcam for Teams, Meet, Zoom and browsers (see server/vcam.ts). Only this PC may use it.
+type VcamPhase = 'off' | 'starting' | 'waiting-server' | 'idle' | 'waiting-stream' | 'streaming' | 'error';
+interface VcamStatus {
+  supported: boolean;
+  available: boolean;
+  reason: string | null;
+  enabled: boolean;
+  phase: VcamPhase;
+  fps: number;
+  inUse: boolean;
+  error: string | null;
+  driver: { installed: boolean; path: string | null };
+  audio: { enabled: boolean; installed: boolean; device: string | null; active: boolean };
+  camera: { name: string; width: number; height: number; fps: number };
+}
+
+let vcam: VcamStatus | null = null;
+let vcamBusy = false;
+let vcamTimer: number | undefined;
+
+const VCAM_STATE_TEXT: Record<VcamPhase, string> = {
+  off: 'Off',
+  starting: 'Starting…',
+  'waiting-server': 'Connecting…',
+  idle: 'On · no app is using it',
+  'waiting-stream': 'In use · waiting for the phone',
+  streaming: 'In use',
+  error: 'Problem',
+};
+
+function renderVcam(): void {
+  const button = $('open-vcam');
+  button.hidden = !vcam?.supported;
+  if (!vcam?.supported) return;
+  button.textContent = vcam.enabled ? 'Virtual camera · on' : 'Virtual camera';
+  $('vcam-dot').classList.toggle('ok', vcam.phase === 'idle' || vcam.phase === 'streaming' || vcam.phase === 'waiting-stream');
+  $('vcam-state').textContent = vcam.phase === 'streaming' ? `In use · ${vcam.fps} fps` : VCAM_STATE_TEXT[vcam.phase];
+  $('vcam-format').textContent = `${vcam.camera.name} · ${vcam.camera.width} × ${vcam.camera.height} · ${vcam.camera.fps} fps`;
+  const toggle = $<HTMLButtonElement>('vcam-toggle');
+  toggle.textContent = vcam.enabled ? 'Turn off camera' : 'Turn on camera';
+  toggle.disabled = vcamBusy || (!vcam.enabled && !vcam.available);
+  $<HTMLButtonElement>('vcam-uninstall').disabled = vcamBusy || !vcam.driver.installed;
+  $('vcam-hint').textContent = vcam.error
+    ?? (!vcam.available ? vcam.reason ?? '' : vcam.enabled
+      ? 'Choose “LensPipe Camera” in your app. It stays available while LensPipe runs, even before the phone connects.'
+      : 'Off: apps do not see the camera.');
+  renderVirtualMic(vcam);
+}
+
+function renderVirtualMic(status: VcamStatus): void {
+  const { audio } = status;
+  $('vmic-dot').classList.toggle('ok', audio.installed && audio.enabled && audio.active);
+  $('vmic-state').textContent = !audio.installed ? 'VB-Cable not found'
+    : !audio.enabled ? 'Off'
+    : audio.active ? 'Sending to CABLE Input' : 'Waiting for the camera';
+  const toggle = $<HTMLButtonElement>('vmic-toggle');
+  toggle.textContent = audio.installed && audio.enabled ? 'Stop phone mic' : 'Use phone mic';
+  toggle.disabled = vcamBusy || !audio.installed;
+  $('vmic-link').hidden = audio.installed;
+  $('vmic-hint').textContent = !audio.installed
+    ? 'Calls take a microphone from a sound device, so the phone mic needs a virtual audio cable. Install the free VB-CABLE (it asks for administrator rights), then reopen this window.'
+    : !status.enabled ? 'Turn on the camera first: the phone mic travels with it.'
+    : audio.enabled ? 'In your app, choose “CABLE Output” as the microphone, and turn on Phone mic in the Camera panel so the phone sends sound.'
+    : 'Off: the phone mic is not sent to other apps.';
+}
+
+async function loadVcam(): Promise<void> {
+  try {
+    const response = await fetch('/api/vcam', { cache: 'no-store' });
+    vcam = response.ok ? await response.json() as VcamStatus : null;
+  } catch {
+    vcam = null;
+  }
+  renderVcam();
+}
+
+async function changeVcam(action: 'enable' | 'disable' | 'uninstall' | 'audio-enable' | 'audio-disable'): Promise<void> {
+  if (vcamBusy) return;
+  vcamBusy = true;
+  renderVcam();
+  try {
+    const response = await fetch('/api/vcam', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-lenspipe-action': 'vcam' },
+      body: JSON.stringify({ action }),
+    });
+    const body = await response.json().catch(() => null) as (VcamStatus & { error?: string; status?: VcamStatus }) | null;
+    if (response.ok && body) vcam = body;
+    else {
+      if (body?.status) vcam = body.status;
+      toast(body?.error ?? 'Could not change the virtual camera', 4500);
+    }
+  } catch {
+    toast('Could not reach LensPipe', 3000);
+  } finally {
+    vcamBusy = false;
+    renderVcam();
+  }
+}
+
+/** Open, the state follows the helper closely; closed, it only has to keep the header button honest. */
+function scheduleVcamPoll(): void {
+  window.clearTimeout(vcamTimer);
+  vcamTimer = window.setTimeout(() => {
+    void loadVcam().finally(scheduleVcamPoll);
+  }, $<HTMLDialogElement>('vcam-modal').open ? 1500 : 10_000);
+}
+
+$('open-vcam').addEventListener('click', () => {
+  renderVcam();
+  $<HTMLDialogElement>('vcam-modal').showModal();
+  void loadVcam();
+  scheduleVcamPoll();
+});
+$('vcam-toggle').addEventListener('click', () => void changeVcam(vcam?.enabled ? 'disable' : 'enable'));
+$('vcam-uninstall').addEventListener('click', () => void changeVcam('uninstall'));
+$('vmic-toggle').addEventListener('click', () => void changeVcam(vcam?.audio.enabled ? 'audio-disable' : 'audio-enable'));
+void loadVcam().finally(scheduleVcamPoll);
 
 setOnline(false);
 watchRanges();

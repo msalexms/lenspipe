@@ -9,3 +9,8 @@ diagnostics/
 src-tauri/target/
 src-tauri/binaries/
 src-tauri/gen/schemas/
+vcam/target/
+vcam/windows/build/
+vcam/windows/softcam/**/x64/
+vcam/windows/softcam/**/Win32/
+vcam/windows/softcam/**/dist/

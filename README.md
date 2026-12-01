@@ -24,6 +24,7 @@ Use your phone (**iPhone or Android**) as a low-latency studio camera on your PC
 - **Low delay**: the stream drops frames rather than building lag when the link is slow.
 - **Remote control from the PC**: lens, zoom, focus, exposure, torch, aspect (16:9 / 9:16 / 4:3), rotation and phone mic.
 - **Ready for OBS**: a Browser source URL, with phone audio.
+- **A webcam for Teams, Meet and Zoom** (Windows): LensPipe shows up as a normal camera, no OBS needed.
 - **Problems explained**: when the cable, Wi-Fi, phone or PC can't keep up, both screens say which one and offer a one-tap fix.
 
 ## Requirements
@@ -81,6 +82,19 @@ The first time, the phone warns about the certificate, because it is created on 
 - **OBS on another PC**, or LensPipe run from source: OBS must trust the local certificate. Click **Trust for OBS (1 click)** in the same dialog, or run the command it shows, then restart OBS.
 - For best performance, minimize the studio or click **Pause preview** so OBS gets the GPU decoder to itself.
 
+## Use it as a webcam
+
+LensPipe can also appear as a regular camera, **LensPipe Camera**, in Microsoft Teams, Google Meet, Zoom and any other app that lists webcams. It works like a USB camera and needs no OBS.
+
+1. In the studio, click **Virtual camera**, then **Turn on camera**.
+2. In your call app, choose **LensPipe Camera** as the camera.
+3. Start the phone. Keep LensPipe running: closing its window leaves it in the tray.
+
+- The camera is always **1920 × 1080 at 30 fps**. The phone's picture is fitted inside it without cropping or stretching, so a portrait phone gets black bars at the sides.
+- The camera itself carries **video only**. To use the **phone's microphone** in calls, install the free [VB-CABLE](https://vb-audio.com/Cable/) virtual audio cable (it asks for administrator rights). LensPipe detects it, and the **Virtual camera** dialog's **Phone microphone** card sends the phone's sound into it. In your app, choose **CABLE Output** as the microphone, and turn on **Phone mic** in LensPipe's Camera panel. Without VB-CABLE, pick any other microphone in the app.
+- Once turned on, the camera is listed whenever LensPipe runs, and shows black until the phone connects. While no app uses the camera, no video is decoded, so it costs nothing.
+- **Windows 10 and 11 only for now**, in 64-bit apps. It is added for your Windows user, with no administrator rights; **Remove camera from this PC** undoes it. On macOS and Linux, use OBS and its Virtual Camera meanwhile.
+
 ## Settings
 
 Open **Settings** in the studio's Stream panel, or on the phone. Changes apply at once and the phone remembers them.
@@ -117,6 +131,8 @@ The phone, streaming held sideways, and its own settings:
 | The phone says **Not paired** | Scan the QR code again (some browsers drop the key while accepting the certificate). |
 | The picture stutters or lags | Follow the warning shown on screen. Usually: use the USB cable, lower the bitrate, or switch HEVC → H.264. The iPhone USB link on Windows is limited to ~100 Mbps. |
 | OBS shows nothing | Use the URL from **OBS source** as is, and trust the certificate if OBS is on another PC. |
+| Teams, Meet or Zoom does not list **LensPipe Camera** | Turn it on in **Virtual camera**, then restart the call app (apps read the camera list when they start). A 32-bit app cannot see it. |
+| The camera shows a black picture | The phone is not streaming, or has not connected yet. Open the studio and check that the preview is live. |
 | Unpair every device | Quit LensPipe, delete `certs/pairing-token` in the data folder (above) and start it again. |
 
 ## Security and privacy
@@ -133,6 +149,8 @@ LensPipe is free software under the [GNU General Public License v3.0 or later](L
 The **LensPipe** name and logos are not covered by the license. Modified versions must use a different name.
 
 Fonts (Bricolage Grotesque, Figtree, DM Mono) are under the SIL Open Font License 1.1.
+
+The virtual camera uses a modified copy of [softcam](https://github.com/tshino/softcam) (MIT) and ships with [FFmpeg](https://ffmpeg.org) (GPL build). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ---
 

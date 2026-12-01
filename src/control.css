@@ -245,6 +245,9 @@ dialog.obs-dialog { width: min(820px, calc(100vw - 32px)); }
 .obs-url-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .obs-url { flex: 1 1 220px; min-width: 0; padding: 9px 12px; border: 2px solid var(--borde); border-radius: var(--r); background: var(--ams-fondo); font: 500 .84rem/1.4 var(--mono); overflow-wrap: anywhere; user-select: all; }
 .obs-url-card > small { display: block; margin-top: 8px; color: var(--gris); font-size: .82rem; line-height: 1.45; overflow-wrap: anywhere; }
+.vcam-steps, .vcam-mic { margin-top: 18px; }
+.vcam-link { display: inline-block; margin-top: 8px; font-weight: 700; }
+.vcam-link[hidden] { display: none; }
 .obs-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
 .obs-steps-card { padding: 16px; background: var(--hoja); border: var(--ancho) solid var(--borde); border-radius: var(--r); box-shadow: var(--sombra); min-width: 0; }
 .obs-steps-card h3 { margin: 4px 0 12px; font: 800 1.25rem/1.15 var(--titulos); letter-spacing: -.015em; }
@@ -259,7 +262,7 @@ dialog.obs-dialog { width: min(820px, calc(100vw - 32px)); }
 .obs-trust-card { min-width: 0; margin-top: 0; align-self: start; }
 .obs-trust-card[data-trusted='true'] { background: var(--ams-ok-fondo); }
 .obs-cert-auto { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 10px 0 8px; }
-.obs-cert-auto[hidden], #obs-trust-btn[hidden], #waiting-connect[hidden] { display: none; }
+.obs-cert-auto[hidden], #obs-trust-btn[hidden], #waiting-connect[hidden], #open-vcam[hidden] { display: none; }
 .obs-manual-details { margin-top: 6px; }
 .obs-manual-details summary { cursor: pointer; font-size: .82rem; font-weight: 800; color: var(--tinta); user-select: none; }
 .obs-manual-details[open] summary { margin-bottom: 6px; }
@@ -329,6 +332,8 @@ dialog.obs-dialog { width: min(820px, calc(100vw - 32px)); }
   .header-actions { gap: 8px; }
   .header-actions .secondary-button { min-height: 38px; padding: 0 10px; font-size: .84rem; }
   .header-actions .secondary-button:not(.icon-button)::before { display: none; }
+  /* The virtual camera is set up on the PC, not from a narrow window: keep the row inside the screen. */
+  #open-vcam { display: none; }
   .studio-layout { padding: 14px; gap: 16px; min-height: calc(100dvh - 60px); }
   .window { padding: 8px; }
   .preview-frame { min-height: 200px; height: 52vw; }

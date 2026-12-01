@@ -26,6 +26,9 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Virtual camera helper tests
+        run: cargo test --manifest-path vcam/Cargo.toml
+
       - name: Build
         run: npm run build
 
