@@ -18,6 +18,7 @@
           <span id="connection-status" class="status-chip pill" role="status"><i aria-hidden="true"></i><span>Waiting for phone…</span></span>
           <button id="show-connection" type="button" class="secondary-button with-icon ico-plug">Connect phone</button>
           <button id="open-obs" type="button" class="secondary-button yellow-button with-icon ico-obs" aria-haspopup="dialog">OBS source</button>
+          <button id="open-vcam" type="button" class="secondary-button with-icon ico-camera" aria-haspopup="dialog" hidden>Virtual camera</button>
           <button id="header-about" type="button" class="secondary-button icon-button with-icon ico-info" aria-haspopup="dialog" aria-label="About LensPipe" title="About"></button>
         </div>
       </header>
@@ -256,7 +257,7 @@
           </div>
         </section>
         <dl class="cajetin about-specs">
-          <div><dt>Version</dt><dd>v1.0.0</dd></div>
+          <div><dt>Version</dt><dd>v1.1.0</dd></div>
           <div><dt>License</dt><dd>GPL-3.0 · Open source</dd></div>
           <div><dt>Pipeline</dt><dd>WebCodecs · WebSocket</dd></div>
           <div><dt>Privacy</dt><dd>Local network only</dd></div>
@@ -316,6 +317,49 @@
           </aside>
         </div>
         <footer><span>Tip: Shift-click “OBS source” in the top bar to open /obs directly.</span><a href="/obs" target="_blank" rel="noopener noreferrer">Open /obs in new tab ↗</a></footer>
+      </form>
+    </dialog>
+    <dialog id="vcam-modal" class="obs-dialog" aria-labelledby="vcam-title">
+      <form method="dialog" class="modal-card">
+        <header>
+          <svg class="sticker" width="52" height="48" viewBox="-10 -8 92 86" aria-hidden="true"><g class="fondo"><path d="M16 5l11 10h18L56 5l5 15v16H11V20z"/><rect x="7" y="25" width="58" height="39" rx="10"/><rect x="4" y="42" width="8" height="12" rx="4"/><rect x="60" y="42" width="8" height="12" rx="4"/></g><path class="thor-cam" d="M16 5l11 10h18L56 5l5 15v13H11V20z"/><circle class="ojos" cx="24" cy="21" r="2.6"/><circle class="ojos" cx="48" cy="21" r="2.6"/><rect class="cuerpo" x="7" y="25" width="58" height="39" rx="10"/><rect class="franja" x="13" y="31" width="11" height="5" rx="2.5"/><circle class="tally" cx="56" cy="34" r="3.6"/><circle class="lente" cx="36" cy="45" r="13.5"/><circle class="pupila" cx="36" cy="45" r="7.5"/><circle class="brillo" cx="33" cy="42" r="2.4"/><rect class="patas" x="4" y="42" width="8" height="12" rx="4"/><rect class="patas" x="60" y="42" width="8" height="12" rx="4"/></svg>
+          <div><span class="eyebrow">Virtual camera</span><h2 id="vcam-title">Use your phone as a webcam</h2><p>Teams, Meet, Zoom and browsers see it as “LensPipe Camera”, like a USB webcam.</p></div>
+          <button class="close-modal with-icon ico-x" value="close" aria-label="Close"></button>
+        </header>
+        <section class="obs-url-card">
+          <div class="obs-url-head">
+            <span class="section-title">Camera</span>
+            <span id="vcam-pill" class="pill"><span id="vcam-dot" class="dot" aria-hidden="true"></span><span id="vcam-state">Off</span></span>
+          </div>
+          <div class="obs-url-row">
+            <code id="vcam-format" class="obs-url">LensPipe Camera · 1920 × 1080 · 30 fps</code>
+            <button id="vcam-toggle" type="button" class="primary-button">Turn on camera</button>
+          </div>
+          <small id="vcam-hint"></small>
+        </section>
+        <section class="obs-url-card vcam-mic">
+          <div class="obs-url-head">
+            <span class="section-title">Phone microphone</span>
+            <span id="vmic-pill" class="pill"><span id="vmic-dot" class="dot" aria-hidden="true"></span><span id="vmic-state">Needs VB-Cable</span></span>
+          </div>
+          <div class="obs-url-row">
+            <code id="vmic-device" class="obs-url">Pick “CABLE Output” as the microphone in your app</code>
+            <button id="vmic-toggle" type="button" class="primary-button">Use phone mic</button>
+          </div>
+          <small id="vmic-hint"></small>
+          <a id="vmic-link" class="vcam-link" href="https://vb-audio.com/Cable/" target="_blank" rel="noopener noreferrer">Get VB-CABLE (free) ↗</a>
+        </section>
+        <section class="obs-steps-card vcam-steps">
+          <span class="section-title">Step by step</span>
+          <h3>Use it in a call</h3>
+          <ol class="obs-steps">
+            <li><strong>Turn it on</strong> above. LensPipe adds the camera for your Windows user only: no administrator rights.</li>
+            <li><strong>Pick it in your app:</strong> in Teams, Meet or Zoom open the video settings and choose <strong>LensPipe Camera</strong>.</li>
+            <li><strong>Keep LensPipe running</strong> (closing its window keeps it in the tray) and start the phone camera. Without the phone, apps see a black picture.</li>
+            <li><strong>Phone mic (optional):</strong> a camera carries video only, so the phone's sound goes through a virtual audio cable. Install VB-CABLE, then choose <strong>CABLE Output</strong> as the microphone in your app and turn on <strong>Phone mic</strong> in LensPipe.</li>
+          </ol>
+        </section>
+        <footer><span>The phone picture is fitted inside 16:9, never cropped or stretched.</span><button id="vcam-uninstall" type="button" class="secondary-button small-button">Remove camera from this PC</button></footer>
       </form>
     </dialog>
     <div id="studio-toast" role="status" aria-live="polite"></div>

@@ -1,11 +1,11 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "LensPipe",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "identifier": "dev.amstech.lenspipe",
   "build": {
-    "beforeDevCommand": "npm run build && npm run build:sidecar",
-    "beforeBuildCommand": "npm run build && npm run build:sidecar",
+    "beforeDevCommand": "npm run build && npm run build:sidecar && npm run build:vcam",
+    "beforeBuildCommand": "npm run build && npm run build:sidecar && npm run build:vcam",
     "frontendDist": "./splash"
   },
   "app": {
